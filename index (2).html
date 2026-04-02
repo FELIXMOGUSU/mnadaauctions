@@ -1,0 +1,1353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MNADA AUCTIONS – Kenya's Premier Auction Platform</title>
+  <meta name="description" content="Buy and sell animals, cars, and homes through live auctions in Kenya. Livestock, vehicles, and real estate – all in one place." />
+  <meta name="keywords" content="Kenya auctions, livestock auction, cars auction, homes auction, poultry, cows, goats, camels, horses, sheep" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --earth: #1a120b;
+      --bark: #2d1b0e;
+      --ochre: #c47c2b;
+      --gold: #e8a838;
+      --cream: #f5ede0;
+      --sage: #6b7c5c;
+      --rust: #a63d2f;
+      --sky: #3a7ca5;
+      --white: #fdf8f2;
+      --shadow: rgba(26,18,11,0.18);
+      --font-display: 'Playfair Display', serif;
+      --font-body: 'DM Sans', sans-serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: var(--font-body);
+      background: var(--white);
+      color: var(--earth);
+      overflow-x: hidden;
+    }
+
+    /* ── MODAL OVERLAY ── */
+    .modal-overlay {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(26,18,11,0.7);
+      backdrop-filter: blur(4px);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+    .modal-overlay.active { display: flex; }
+    .modal {
+      background: var(--white);
+      border-radius: 16px;
+      padding: 2.5rem;
+      max-width: 480px;
+      width: 100%;
+      position: relative;
+      animation: slideUp .3s ease;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    @keyframes slideUp {
+      from { transform: translateY(40px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .modal-close {
+      position: absolute; top: 1rem; right: 1.2rem;
+      background: none; border: none; font-size: 1.6rem;
+      cursor: pointer; color: var(--bark); line-height: 1;
+    }
+    .modal h2 {
+      font-family: var(--font-display);
+      font-size: 1.7rem;
+      color: var(--bark);
+      margin-bottom: 1.5rem;
+    }
+    .tab-row {
+      display: flex; gap: .5rem; margin-bottom: 1.5rem;
+    }
+    .tab-btn {
+      flex: 1; padding: .6rem;
+      border: 2px solid var(--ochre);
+      background: transparent;
+      border-radius: 8px;
+      font-family: var(--font-body);
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--ochre);
+      transition: all .2s;
+    }
+    .tab-btn.active { background: var(--ochre); color: #fff; }
+    .form-group { margin-bottom: 1.1rem; }
+    .form-group label {
+      display: block; font-size: .85rem; font-weight: 600;
+      color: var(--bark); margin-bottom: .35rem;
+    }
+    .form-group input, .form-group select, .form-group textarea {
+      width: 100%;
+      padding: .7rem 1rem;
+      border: 1.5px solid #d5c4ad;
+      border-radius: 8px;
+      font-family: var(--font-body);
+      font-size: .95rem;
+      background: var(--white);
+      color: var(--earth);
+      transition: border-color .2s;
+    }
+    .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+      outline: none; border-color: var(--ochre);
+    }
+    .form-group textarea { resize: vertical; min-height: 80px; }
+    .btn-primary {
+      width: 100%; padding: .85rem;
+      background: var(--ochre);
+      color: #fff; border: none;
+      border-radius: 8px;
+      font-family: var(--font-body);
+      font-size: 1rem; font-weight: 600;
+      cursor: pointer;
+      transition: background .2s, transform .1s;
+    }
+    .btn-primary:hover { background: var(--rust); }
+    .btn-primary:active { transform: scale(.98); }
+    .form-note {
+      text-align: center; font-size: .82rem;
+      color: #888; margin-top: .8rem;
+    }
+    .form-note a { color: var(--ochre); cursor: pointer; text-decoration: underline; }
+
+    /* ── NAV ── */
+    nav {
+      position: sticky; top: 0; z-index: 500;
+      background: var(--earth);
+      display: flex; align-items: center;
+      justify-content: space-between;
+      padding: 0 2.5rem;
+      height: 64px;
+      box-shadow: 0 2px 20px var(--shadow);
+    }
+    .nav-logo {
+      display: flex; align-items: center; gap: .7rem;
+      text-decoration: none;
+    }
+    .nav-logo-icon {
+      width: 36px; height: 36px;
+      background: var(--gold);
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.2rem;
+    }
+    .nav-logo-text {
+      font-family: var(--font-display);
+      font-size: 1.4rem;
+      color: var(--cream);
+      letter-spacing: 2px;
+    }
+    .nav-logo-text span { color: var(--gold); }
+    .nav-links {
+      display: flex; gap: 2rem; list-style: none;
+    }
+    .nav-links a {
+      text-decoration: none;
+      color: #c5b49a;
+      font-size: .9rem;
+      font-weight: 500;
+      transition: color .2s;
+    }
+    .nav-links a:hover { color: var(--gold); }
+    .nav-actions { display: flex; gap: .8rem; }
+    .btn-nav {
+      padding: .45rem 1.1rem;
+      border-radius: 6px;
+      font-family: var(--font-body);
+      font-size: .87rem; font-weight: 600;
+      cursor: pointer; border: none;
+      transition: all .2s;
+    }
+    .btn-login {
+      background: transparent;
+      border: 1.5px solid #c5b49a;
+      color: var(--cream);
+    }
+    .btn-login:hover { border-color: var(--gold); color: var(--gold); }
+    .btn-register { background: var(--gold); color: var(--earth); }
+    .btn-register:hover { background: var(--ochre); color: #fff; }
+    .hamburger { display: none; background: none; border: none; cursor: pointer; }
+    .hamburger span {
+      display: block; width: 24px; height: 2px;
+      background: var(--cream); margin: 5px 0;
+      transition: all .3s;
+    }
+
+    /* ── HERO ── */
+    .hero {
+      min-height: 92vh;
+      background:
+        linear-gradient(180deg, rgba(26,18,11,.72) 0%, rgba(26,18,11,.3) 60%, rgba(26,18,11,.8) 100%),
+        url('https://images.unsplash.com/photo-1500595046743-cd271d694d30?w=1600&q=80') center/cover no-repeat;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      text-align: center;
+      padding: 4rem 2rem;
+      position: relative;
+    }
+    .hero-badge {
+      display: inline-block;
+      background: var(--gold);
+      color: var(--earth);
+      font-size: .78rem;
+      font-weight: 700;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      padding: .35rem 1rem;
+      border-radius: 30px;
+      margin-bottom: 1.5rem;
+    }
+    .hero h1 {
+      font-family: var(--font-display);
+      font-size: clamp(2.8rem, 7vw, 5.5rem);
+      color: #fff;
+      line-height: 1.08;
+      margin-bottom: 1.2rem;
+      text-shadow: 0 4px 30px rgba(0,0,0,.4);
+    }
+    .hero h1 em { color: var(--gold); font-style: normal; }
+    .hero p {
+      color: rgba(245,237,224,.88);
+      font-size: 1.15rem;
+      max-width: 560px;
+      margin-bottom: 2.5rem;
+      line-height: 1.7;
+    }
+    .hero-btns { display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center; }
+    .btn-hero-primary {
+      padding: .9rem 2.4rem;
+      background: var(--gold);
+      color: var(--earth);
+      border: none; border-radius: 8px;
+      font-family: var(--font-body);
+      font-size: 1rem; font-weight: 700;
+      cursor: pointer;
+      transition: all .2s;
+      letter-spacing: .5px;
+    }
+    .btn-hero-primary:hover { background: var(--ochre); color: #fff; transform: translateY(-2px); }
+    .btn-hero-outline {
+      padding: .9rem 2.4rem;
+      background: transparent;
+      color: var(--cream);
+      border: 2px solid rgba(245,237,224,.5);
+      border-radius: 8px;
+      font-family: var(--font-body);
+      font-size: 1rem; font-weight: 600;
+      cursor: pointer;
+      transition: all .2s;
+    }
+    .btn-hero-outline:hover { border-color: var(--gold); color: var(--gold); }
+    .hero-stats {
+      position: absolute; bottom: 2.5rem;
+      display: flex; gap: 3rem;
+      background: rgba(26,18,11,.65);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(232,168,56,.25);
+      padding: 1.2rem 2.5rem;
+      border-radius: 14px;
+    }
+    .hero-stat { text-align: center; }
+    .hero-stat .num {
+      font-family: var(--font-display);
+      font-size: 1.8rem; color: var(--gold);
+    }
+    .hero-stat .lbl { font-size: .78rem; color: #c5b49a; letter-spacing: 1px; }
+
+    /* ── SECTION COMMON ── */
+    section { padding: 5rem 2rem; }
+    .section-tag {
+      display: inline-block;
+      font-size: .75rem; font-weight: 700;
+      letter-spacing: 3px; text-transform: uppercase;
+      color: var(--ochre); margin-bottom: .6rem;
+    }
+    h2.section-title {
+      font-family: var(--font-display);
+      font-size: clamp(1.8rem, 4vw, 2.8rem);
+      color: var(--bark);
+      margin-bottom: 1rem;
+    }
+    .section-sub {
+      color: #6b5c47; font-size: 1rem;
+      line-height: 1.7; max-width: 560px;
+      margin-bottom: 3rem;
+    }
+    .container { max-width: 1200px; margin: 0 auto; }
+
+    /* ── CATEGORIES ── */
+    .categories-section { background: var(--cream); }
+    .categories-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1.5rem;
+    }
+    .cat-card {
+      background: var(--white);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 4px 20px var(--shadow);
+      cursor: pointer;
+      transition: transform .25s, box-shadow .25s;
+      text-decoration: none;
+    }
+    .cat-card:hover { transform: translateY(-6px); box-shadow: 0 12px 36px var(--shadow); }
+    .cat-img {
+      height: 160px;
+      background-size: cover;
+      background-position: center;
+      position: relative;
+    }
+    .cat-count {
+      position: absolute; top: .8rem; right: .8rem;
+      background: var(--gold);
+      color: var(--earth);
+      font-size: .72rem; font-weight: 700;
+      padding: .25rem .7rem;
+      border-radius: 20px;
+    }
+    .cat-info { padding: 1.2rem 1.4rem; }
+    .cat-icon { font-size: 1.6rem; margin-bottom: .4rem; }
+    .cat-info h3 {
+      font-family: var(--font-display);
+      font-size: 1.2rem; color: var(--bark);
+      margin-bottom: .2rem;
+    }
+    .cat-info p { font-size: .83rem; color: #8a7260; }
+
+    /* ── LISTINGS ── */
+    .listings-section { background: var(--white); }
+    .filter-row {
+      display: flex; gap: .7rem; flex-wrap: wrap;
+      margin-bottom: 2rem;
+    }
+    .filter-btn {
+      padding: .45rem 1.1rem;
+      border-radius: 20px;
+      border: 1.5px solid #d5c4ad;
+      background: transparent;
+      font-family: var(--font-body);
+      font-size: .84rem; font-weight: 500;
+      cursor: pointer;
+      color: var(--bark);
+      transition: all .2s;
+    }
+    .filter-btn.active, .filter-btn:hover {
+      background: var(--ochre);
+      border-color: var(--ochre);
+      color: #fff;
+    }
+    .listings-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 1.8rem;
+    }
+    .listing-card {
+      background: var(--white);
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid #e8ddd0;
+      transition: transform .25s, box-shadow .25s;
+    }
+    .listing-card:hover { transform: translateY(-5px); box-shadow: 0 12px 32px var(--shadow); }
+    .listing-img {
+      height: 210px;
+      background-size: cover;
+      background-position: center;
+      position: relative;
+    }
+    .listing-badge {
+      position: absolute; top: .8rem; left: .8rem;
+      padding: .25rem .7rem;
+      border-radius: 6px;
+      font-size: .72rem; font-weight: 700;
+      letter-spacing: .5px;
+    }
+    .badge-live { background: #e03232; color: #fff; }
+    .badge-upcoming { background: var(--sky); color: #fff; }
+    .badge-sold { background: var(--sage); color: #fff; }
+    .listing-body { padding: 1.3rem; }
+    .listing-body h3 {
+      font-family: var(--font-display);
+      font-size: 1.1rem; color: var(--bark);
+      margin-bottom: .3rem;
+    }
+    .listing-meta {
+      display: flex; gap: 1rem;
+      font-size: .8rem; color: #9a7f65;
+      margin-bottom: .8rem; flex-wrap: wrap;
+    }
+    .listing-meta span { display: flex; align-items: center; gap: .3rem; }
+    .listing-price {
+      display: flex; align-items: baseline; gap: .4rem;
+      margin-bottom: 1rem;
+    }
+    .price-label { font-size: .78rem; color: #9a7f65; }
+    .price-val {
+      font-family: var(--font-display);
+      font-size: 1.35rem; color: var(--rust);
+      font-weight: 700;
+    }
+    .listing-actions { display: flex; gap: .7rem; }
+    .btn-bid {
+      flex: 1; padding: .6rem;
+      background: var(--ochre);
+      color: #fff; border: none;
+      border-radius: 7px;
+      font-family: var(--font-body);
+      font-size: .88rem; font-weight: 600;
+      cursor: pointer;
+      transition: background .2s;
+    }
+    .btn-bid:hover { background: var(--rust); }
+    .btn-view {
+      padding: .6rem 1rem;
+      background: transparent;
+      border: 1.5px solid #d5c4ad;
+      color: var(--bark);
+      border-radius: 7px;
+      font-family: var(--font-body);
+      font-size: .88rem; font-weight: 500;
+      cursor: pointer;
+      transition: border-color .2s, color .2s;
+    }
+    .btn-view:hover { border-color: var(--ochre); color: var(--ochre); }
+
+    /* ── SELL SECTION ── */
+    .sell-section {
+      background: linear-gradient(135deg, var(--bark) 0%, #3d2510 100%);
+      color: #fff;
+      text-align: center;
+    }
+    .sell-section .section-tag { color: var(--gold); }
+    .sell-section h2 { color: var(--cream); }
+    .sell-section .section-sub { color: #c5b49a; margin: 0 auto 2.5rem; }
+    .sell-steps {
+      display: flex; gap: 2rem; flex-wrap: wrap;
+      justify-content: center; margin-bottom: 3rem;
+    }
+    .sell-step {
+      background: rgba(255,255,255,.07);
+      border: 1px solid rgba(232,168,56,.2);
+      border-radius: 14px;
+      padding: 1.8rem 1.5rem;
+      max-width: 200px; text-align: center;
+    }
+    .step-num {
+      width: 44px; height: 44px;
+      background: var(--gold);
+      color: var(--earth);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 1.1rem;
+      margin: 0 auto .8rem;
+    }
+    .sell-step h4 {
+      font-size: 1rem; font-weight: 600;
+      color: var(--cream); margin-bottom: .4rem;
+    }
+    .sell-step p { font-size: .83rem; color: #b8a48a; line-height: 1.5; }
+    .btn-sell-now {
+      padding: 1rem 2.8rem;
+      background: var(--gold);
+      color: var(--earth);
+      border: none; border-radius: 8px;
+      font-family: var(--font-body);
+      font-size: 1.05rem; font-weight: 700;
+      cursor: pointer;
+      transition: all .2s;
+      letter-spacing: .5px;
+    }
+    .btn-sell-now:hover { background: var(--ochre); color: #fff; transform: translateY(-2px); }
+
+    /* ── HOW IT WORKS ── */
+    .how-section { background: var(--cream); }
+    .how-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 2rem; text-align: center;
+    }
+    .how-card { }
+    .how-icon {
+      font-size: 2.5rem; margin-bottom: 1rem;
+      display: block;
+    }
+    .how-card h3 {
+      font-family: var(--font-display);
+      font-size: 1.15rem; color: var(--bark);
+      margin-bottom: .4rem;
+    }
+    .how-card p { font-size: .88rem; color: #7a6550; line-height: 1.6; }
+
+    /* ── BID MODAL ── */
+    .bid-modal { max-width: 420px; }
+    .bid-current {
+      background: var(--cream);
+      border-radius: 10px;
+      padding: 1rem 1.2rem;
+      margin-bottom: 1.2rem;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .bid-current .lbl { font-size: .82rem; color: #8a7260; }
+    .bid-current .amt {
+      font-family: var(--font-display);
+      font-size: 1.5rem; color: var(--rust); font-weight: 700;
+    }
+
+    /* ── POST LISTING ── */
+    .post-modal { max-width: 560px; }
+
+    /* ── LISTING DETAIL ── */
+    .detail-modal { max-width: 600px; }
+    .detail-imgs {
+      width: 100%; height: 220px;
+      background-size: cover; background-position: center;
+      border-radius: 10px; margin-bottom: 1.2rem;
+    }
+    .detail-info-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: .8rem;
+      margin-bottom: 1.2rem;
+    }
+    .info-chip {
+      background: var(--cream);
+      border-radius: 8px; padding: .6rem .9rem;
+    }
+    .info-chip .key { font-size: .72rem; color: #9a7f65; font-weight: 600; }
+    .info-chip .val { font-size: .95rem; color: var(--bark); font-weight: 600; }
+    .meet-spot {
+      background: #e8f4ec;
+      border: 1px solid #b5d4be;
+      border-radius: 8px; padding: .8rem 1rem;
+      font-size: .88rem; color: #3a5a44;
+      margin-bottom: 1.2rem;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--earth);
+      color: #c5b49a;
+      padding: 3.5rem 2rem 1.5rem;
+    }
+    .footer-grid {
+      max-width: 1200px; margin: 0 auto;
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 2.5rem;
+      margin-bottom: 2.5rem;
+    }
+    .footer-brand .logo-text {
+      font-family: var(--font-display);
+      font-size: 1.5rem; color: var(--cream);
+      letter-spacing: 2px; margin-bottom: .7rem;
+    }
+    .footer-brand .logo-text span { color: var(--gold); }
+    .footer-brand p { font-size: .85rem; line-height: 1.7; color: #9a7f65; }
+    .footer-col h4 {
+      font-size: .8rem; font-weight: 700;
+      letter-spacing: 2px; text-transform: uppercase;
+      color: var(--gold); margin-bottom: 1rem;
+    }
+    .footer-col ul { list-style: none; }
+    .footer-col ul li { margin-bottom: .5rem; }
+    .footer-col ul li a {
+      text-decoration: none; color: #9a7f65;
+      font-size: .85rem; transition: color .2s;
+    }
+    .footer-col ul li a:hover { color: var(--gold); }
+    .footer-bottom {
+      max-width: 1200px; margin: 0 auto;
+      border-top: 1px solid rgba(255,255,255,.08);
+      padding-top: 1.2rem;
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: .78rem; color: #6b5c47; flex-wrap: wrap; gap: .5rem;
+    }
+
+    /* ── TOAST ── */
+    .toast {
+      position: fixed; bottom: 2rem; right: 2rem;
+      background: var(--bark); color: var(--cream);
+      padding: .9rem 1.4rem; border-radius: 10px;
+      font-size: .9rem; font-weight: 500;
+      box-shadow: 0 6px 24px var(--shadow);
+      z-index: 2000;
+      transform: translateY(80px); opacity: 0;
+      transition: all .35s ease;
+      max-width: 340px;
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+    .toast.success { border-left: 4px solid var(--sage); }
+    .toast.error { border-left: 4px solid var(--rust); }
+    .toast.info { border-left: 4px solid var(--sky); }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 900px) {
+      .footer-grid { grid-template-columns: 1fr 1fr; }
+      .nav-links { display: none; }
+      .hamburger { display: block; }
+    }
+    @media (max-width: 600px) {
+      nav { padding: 0 1.2rem; }
+      .hero { padding: 6rem 1.2rem 8rem; }
+      .hero-stats { display: none; }
+      section { padding: 3.5rem 1.2rem; }
+      .footer-grid { grid-template-columns: 1fr; }
+      .detail-info-grid { grid-template-columns: 1fr; }
+    }
+
+    /* ── ANIMAL PAGE ── */
+    .page { display: none; }
+    .page.active { display: block; }
+    #home-page.active { display: block; }
+
+    .page-hero {
+      background: linear-gradient(100deg, var(--bark) 60%, #3d2510 100%);
+      padding: 5rem 2rem 3rem;
+      text-align: center;
+    }
+    .page-hero .section-tag { color: var(--gold); }
+    .page-hero h1 {
+      font-family: var(--font-display);
+      font-size: clamp(2rem, 5vw, 3.5rem);
+      color: var(--cream); margin-bottom: .7rem;
+    }
+    .page-hero p { color: #c5b49a; font-size: 1rem; }
+
+    .sub-cats {
+      display: flex; gap: .7rem; flex-wrap: wrap;
+      justify-content: center; margin: 2rem auto 0;
+      max-width: 700px;
+    }
+    .sub-cat-btn {
+      padding: .5rem 1.2rem;
+      border-radius: 20px;
+      border: 1.5px solid rgba(232,168,56,.35);
+      background: transparent;
+      color: var(--cream);
+      font-family: var(--font-body);
+      font-size: .85rem; font-weight: 500;
+      cursor: pointer;
+      transition: all .2s;
+    }
+    .sub-cat-btn.active, .sub-cat-btn:hover {
+      background: var(--gold); border-color: var(--gold);
+      color: var(--earth);
+    }
+
+    /* active nav */
+    .nav-links a.active { color: var(--gold); }
+
+    /* Bid history */
+    .bid-history { margin-top: 1rem; }
+    .bid-history h4 { font-size: .85rem; font-weight: 700; color: var(--bark); margin-bottom: .6rem; }
+    .bid-row {
+      display: flex; justify-content: space-between;
+      font-size: .82rem; padding: .4rem 0;
+      border-bottom: 1px solid #f0e6d6; color: #7a6550;
+    }
+    .bid-row:last-child { border-bottom: none; }
+    .bid-row .bidder { font-weight: 600; color: var(--bark); }
+  </style>
+</head>
+<body>
+
+<!-- ══════════════ FAVICON SVG (inlined reference) ══════════════ -->
+
+<!-- ══════════════ TOAST ══════════════ -->
+<div class="toast" id="toast"></div>
+
+<!-- ══════════════ NAV ══════════════ -->
+<nav>
+  <a class="nav-logo" href="#" onclick="showPage('home')">
+    <div class="nav-logo-icon">🔨</div>
+    <span class="nav-logo-text">MNADA <span>AUCTIONS</span></span>
+  </a>
+  <ul class="nav-links" id="navLinks">
+    <li><a href="#" onclick="showPage('home')" id="nav-home" class="active">Home</a></li>
+    <li><a href="#" onclick="showPage('animals')" id="nav-animals">Animals</a></li>
+    <li><a href="#" onclick="showPage('cars')" id="nav-cars">Cars</a></li>
+    <li><a href="#" onclick="showPage('homes')" id="nav-homes">Homes</a></li>
+    <li><a href="#" onclick="openSellModal()" id="nav-sell">Sell</a></li>
+  </ul>
+  <div class="nav-actions">
+    <button class="btn-nav btn-login" onclick="openModal('loginModal')">Login</button>
+    <button class="btn-nav btn-register" onclick="openModal('registerModal')">Register</button>
+  </div>
+  <button class="hamburger" onclick="toggleMobileMenu()">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- ══════════════ HOME PAGE ══════════════ -->
+<div class="page active" id="home-page">
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-badge">🇰🇪 Kenya's #1 Auction Platform</div>
+    <h1>Bid. Buy. <em>Win.</em><br>Kenya's Premier Auctions</h1>
+    <p>From livestock in the Rift Valley to homes in Nairobi — discover thousands of auctions for animals, vehicles, and real estate.</p>
+    <div class="hero-btns">
+      <button class="btn-hero-primary" onclick="showPage('animals')">Browse Auctions</button>
+      <button class="btn-hero-outline" onclick="openSellModal()">List Your Item</button>
+    </div>
+    <div class="hero-stats">
+      <div class="hero-stat"><div class="num">2,400+</div><div class="lbl">Active Listings</div></div>
+      <div class="hero-stat"><div class="num">18K+</div><div class="lbl">Registered Users</div></div>
+      <div class="hero-stat"><div class="num">47</div><div class="lbl">Counties Covered</div></div>
+    </div>
+  </section>
+
+  <!-- CATEGORIES -->
+  <section class="categories-section">
+    <div class="container">
+      <div class="section-tag">Browse Categories</div>
+      <h2 class="section-title">What are you looking for?</h2>
+      <p class="section-sub">Three major auction categories covering everything Kenyans buy and sell daily.</p>
+      <div class="categories-grid">
+        <a class="cat-card" href="#" onclick="showPage('animals')">
+          <div class="cat-img" style="background-image:url('https://images.unsplash.com/photo-1570042225831-d98fa7577f1e?w=600&q=80')">
+            <span class="cat-count">1,240 Listings</span>
+          </div>
+          <div class="cat-info">
+            <div class="cat-icon">🐄</div>
+            <h3>Livestock & Poultry</h3>
+            <p>Cows, goats, sheep, camels, horses, poultry &amp; more</p>
+          </div>
+        </a>
+        <a class="cat-card" href="#" onclick="showPage('cars')">
+          <div class="cat-img" style="background-image:url('https://images.unsplash.com/photo-1494976388531-d1058494cdd8?w=600&q=80')">
+            <span class="cat-count">680 Listings</span>
+          </div>
+          <div class="cat-info">
+            <div class="cat-icon">🚗</div>
+            <h3>Vehicles</h3>
+            <p>Cars, trucks, motorbikes, tuk-tuks, vans &amp; more</p>
+          </div>
+        </a>
+        <a class="cat-card" href="#" onclick="showPage('homes')">
+          <div class="cat-img" style="background-image:url('https://images.unsplash.com/photo-1570129477492-45c003edd2be?w=600&q=80')">
+            <span class="cat-count">490 Listings</span>
+          </div>
+          <div class="cat-info">
+            <div class="cat-icon">🏡</div>
+            <h3>Real Estate</h3>
+            <p>Homes, land, apartments, commercial properties</p>
+          </div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURED LISTINGS -->
+  <section class="listings-section">
+    <div class="container">
+      <div class="section-tag">Featured Today</div>
+      <h2 class="section-title">Hot Auctions</h2>
+      <div class="filter-row" id="homeFilters">
+        <button class="filter-btn active" onclick="filterListings('all', this)">All</button>
+        <button class="filter-btn" onclick="filterListings('animals', this)">Animals</button>
+        <button class="filter-btn" onclick="filterListings('cars', this)">Cars</button>
+        <button class="filter-btn" onclick="filterListings('homes', this)">Homes</button>
+      </div>
+      <div class="listings-grid" id="homeListings"></div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section class="how-section">
+    <div class="container" style="text-align:center">
+      <div class="section-tag">How It Works</div>
+      <h2 class="section-title">Simple. Transparent. Trusted.</h2>
+      <p class="section-sub" style="margin:0 auto 3rem">MNADA makes buying and selling at auction easy for everyone in Kenya.</p>
+      <div class="how-grid">
+        <div class="how-card"><span class="how-icon">📝</span><h3>Create Account</h3><p>Register free in minutes as a buyer or seller with your phone number or email.</p></div>
+        <div class="how-card"><span class="how-icon">📸</span><h3>Post Your Item</h3><p>Sellers add photos, description, starting price, county location, and meeting spot.</p></div>
+        <div class="how-card"><span class="how-icon">💰</span><h3>Receive Bids</h3><p>Buyers place auction bids in real time. You see every offer as it comes in.</p></div>
+        <div class="how-card"><span class="how-icon">🤝</span><h3>Agree & Meet</h3><p>Seller accepts winning bid. Both parties meet at the agreed spot to finalise.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SELL CTA -->
+  <section class="sell-section">
+    <div class="container">
+      <div class="section-tag">Become a Seller</div>
+      <h2 class="section-title">Ready to Sell?</h2>
+      <p class="section-sub">List your livestock, vehicle, or property and reach thousands of buyers across Kenya — completely free to start.</p>
+      <div class="sell-steps">
+        <div class="sell-step"><div class="step-num">1</div><h4>Register</h4><p>Create your free seller account in 2 minutes.</p></div>
+        <div class="sell-step"><div class="step-num">2</div><h4>Post Listing</h4><p>Add photos, price, location and meeting point.</p></div>
+        <div class="sell-step"><div class="step-num">3</div><h4>Get Bids</h4><p>Receive auction bids from verified buyers.</p></div>
+        <div class="sell-step"><div class="step-num">4</div><h4>Close Deal</h4><p>Accept best bid and agree on meeting spot.</p></div>
+      </div>
+      <button class="btn-sell-now" onclick="openSellModal()">Start Selling Free →</button>
+    </div>
+  </section>
+
+</div><!-- /home-page -->
+
+<!-- ══════════════ ANIMALS PAGE ══════════════ -->
+<div class="page" id="animals-page">
+  <div class="page-hero">
+    <div class="section-tag">Livestock & Poultry</div>
+    <h1>🐄 Animal Auctions</h1>
+    <p>Cows, goats, sheep, camels, horses, poultry and more — sourced from across Kenya.</p>
+    <div class="sub-cats" id="animalSubCats">
+      <button class="sub-cat-btn active" onclick="filterSub('animals','all',this)">All Animals</button>
+      <button class="sub-cat-btn" onclick="filterSub('animals','poultry',this)">🐔 Poultry</button>
+      <button class="sub-cat-btn" onclick="filterSub('animals','cows',this)">🐄 Cows</button>
+      <button class="sub-cat-btn" onclick="filterSub('animals','goats',this)">🐐 Goats</button>
+      <button class="sub-cat-btn" onclick="filterSub('animals','sheep',this)">🐑 Sheep</button>
+      <button class="sub-cat-btn" onclick="filterSub('animals','camels',this)">🐪 Camels</button>
+      <button class="sub-cat-btn" onclick="filterSub('animals','horses',this)">🐴 Horses</button>
+    </div>
+  </div>
+  <section style="background:var(--white); padding:3rem 2rem;">
+    <div class="container">
+      <div style="display:flex;justify-content:flex-end;margin-bottom:1.5rem">
+        <button class="btn-hero-primary" style="font-size:.88rem;padding:.6rem 1.4rem" onclick="openSellModal('animals')">+ Post Animal</button>
+      </div>
+      <div class="listings-grid" id="animalsListings"></div>
+    </div>
+  </section>
+</div>
+
+<!-- ══════════════ CARS PAGE ══════════════ -->
+<div class="page" id="cars-page">
+  <div class="page-hero">
+    <div class="section-tag">Vehicles</div>
+    <h1>🚗 Vehicle Auctions</h1>
+    <p>Cars, trucks, motorbikes and more — find your next ride at auction price.</p>
+    <div class="sub-cats" id="carsSubCats">
+      <button class="sub-cat-btn active" onclick="filterSub('cars','all',this)">All Vehicles</button>
+      <button class="sub-cat-btn" onclick="filterSub('cars','cars',this)">🚗 Cars</button>
+      <button class="sub-cat-btn" onclick="filterSub('cars','trucks',this)">🚚 Trucks</button>
+      <button class="sub-cat-btn" onclick="filterSub('cars','motorbikes',this)">🏍️ Motorbikes</button>
+      <button class="sub-cat-btn" onclick="filterSub('cars','tuktuks',this)">🛺 Tuk-Tuks</button>
+    </div>
+  </div>
+  <section style="background:var(--white); padding:3rem 2rem;">
+    <div class="container">
+      <div style="display:flex;justify-content:flex-end;margin-bottom:1.5rem">
+        <button class="btn-hero-primary" style="font-size:.88rem;padding:.6rem 1.4rem" onclick="openSellModal('cars')">+ Post Vehicle</button>
+      </div>
+      <div class="listings-grid" id="carsListings"></div>
+    </div>
+  </section>
+</div>
+
+<!-- ══════════════ HOMES PAGE ══════════════ -->
+<div class="page" id="homes-page">
+  <div class="page-hero">
+    <div class="section-tag">Real Estate</div>
+    <h1>🏡 Property Auctions</h1>
+    <p>Homes, land plots, apartments and commercial property across Kenya.</p>
+    <div class="sub-cats" id="homesSubCats">
+      <button class="sub-cat-btn active" onclick="filterSub('homes','all',this)">All Property</button>
+      <button class="sub-cat-btn" onclick="filterSub('homes','houses',this)">🏠 Houses</button>
+      <button class="sub-cat-btn" onclick="filterSub('homes','apartments',this)">🏢 Apartments</button>
+      <button class="sub-cat-btn" onclick="filterSub('homes','land',this)">🌾 Land</button>
+      <button class="sub-cat-btn" onclick="filterSub('homes','commercial',this)">🏪 Commercial</button>
+    </div>
+  </div>
+  <section style="background:var(--white); padding:3rem 2rem;">
+    <div class="container">
+      <div style="display:flex;justify-content:flex-end;margin-bottom:1.5rem">
+        <button class="btn-hero-primary" style="font-size:.88rem;padding:.6rem 1.4rem" onclick="openSellModal('homes')">+ Post Property</button>
+      </div>
+      <div class="listings-grid" id="homesListings"></div>
+    </div>
+  </section>
+</div>
+
+<!-- ══════════════ FOOTER ══════════════ -->
+<footer>
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <div class="logo-text">MNADA <span>AUCTIONS</span></div>
+      <p>Kenya's premier online auction platform. Connecting buyers and sellers of livestock, vehicles, and real estate across all 47 counties.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Categories</h4>
+      <ul>
+        <li><a href="#" onclick="showPage('animals')">Livestock</a></li>
+        <li><a href="#" onclick="showPage('animals')">Poultry</a></li>
+        <li><a href="#" onclick="showPage('cars')">Vehicles</a></li>
+        <li><a href="#" onclick="showPage('homes')">Real Estate</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Account</h4>
+      <ul>
+        <li><a href="#" onclick="openModal('registerModal')">Register</a></li>
+        <li><a href="#" onclick="openModal('loginModal')">Login</a></li>
+        <li><a href="#" onclick="openSellModal()">Post Listing</a></li>
+        <li><a href="#">My Bids</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Support</h4>
+      <ul>
+        <li><a href="#">How It Works</a></li>
+        <li><a href="#">Safety Tips</a></li>
+        <li><a href="#">Contact Us</a></li>
+        <li><a href="#">Terms & Conditions</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2025 MNADA Auctions. All rights reserved.</span>
+    <span>🇰🇪 Made with pride in Kenya</span>
+  </div>
+</footer>
+
+<!-- ══════════════ MODALS ══════════════ -->
+
+<!-- LOGIN -->
+<div class="modal-overlay" id="loginModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('loginModal')">×</button>
+    <h2>Welcome Back</h2>
+    <div class="tab-row">
+      <button class="tab-btn active" onclick="switchTab(this,'loginForm')">Login</button>
+      <button class="tab-btn" onclick="switchTab(this,'registerFormInner'); closeModal('loginModal'); openModal('registerModal')">Register</button>
+    </div>
+    <div id="loginForm">
+      <div class="form-group"><label>Email or Phone</label><input type="text" id="loginEmail" placeholder="email@example.com or 0712..."/></div>
+      <div class="form-group"><label>Password</label><input type="password" id="loginPass" placeholder="Your password"/></div>
+      <button class="btn-primary" onclick="doLogin()">Login to MNADA</button>
+      <p class="form-note">Don't have an account? <a onclick="closeModal('loginModal');openModal('registerModal')">Create one free</a></p>
+    </div>
+  </div>
+</div>
+
+<!-- REGISTER -->
+<div class="modal-overlay" id="registerModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('registerModal')">×</button>
+    <h2>Create Account</h2>
+    <div id="registerFormInner">
+      <div class="form-group"><label>Full Name</label><input type="text" id="regName" placeholder="John Kamau"/></div>
+      <div class="form-group"><label>Phone Number</label><input type="tel" id="regPhone" placeholder="0712 345 678"/></div>
+      <div class="form-group"><label>Email Address</label><input type="email" id="regEmail" placeholder="email@example.com"/></div>
+      <div class="form-group"><label>County</label>
+        <select id="regCounty">
+          <option value="">Select your county...</option>
+          <option>Nairobi</option><option>Mombasa</option><option>Kisumu</option>
+          <option>Nakuru</option><option>Eldoret (Uasin Gishu)</option>
+          <option>Machakos</option><option>Kilifi</option><option>Nyeri</option>
+          <option>Meru</option><option>Garissa</option><option>Wajir</option>
+          <option>Marsabit</option><option>Isiolo</option><option>Mandera</option>
+          <option>Other</option>
+        </select>
+      </div>
+      <div class="form-group"><label>Account Type</label>
+        <select id="regType">
+          <option value="buyer">Buyer – I want to bid on items</option>
+          <option value="seller">Seller – I want to list items</option>
+          <option value="both">Both – Buy and Sell</option>
+        </select>
+      </div>
+      <div class="form-group"><label>Password</label><input type="password" id="regPass" placeholder="Minimum 6 characters"/></div>
+      <button class="btn-primary" onclick="doRegister()">Create Free Account</button>
+      <p class="form-note">Already registered? <a onclick="closeModal('registerModal');openModal('loginModal')">Login here</a></p>
+    </div>
+  </div>
+</div>
+
+<!-- POST LISTING -->
+<div class="modal-overlay" id="postModal">
+  <div class="modal post-modal">
+    <button class="modal-close" onclick="closeModal('postModal')">×</button>
+    <h2>Post a Listing</h2>
+    <div class="form-group"><label>Category</label>
+      <select id="postCat">
+        <option value="animals">🐄 Animals / Livestock</option>
+        <option value="cars">🚗 Vehicles</option>
+        <option value="homes">🏡 Real Estate / Homes</option>
+      </select>
+    </div>
+    <div class="form-group"><label>Sub-Category / Type</label><input type="text" id="postSubCat" placeholder="e.g. Dairy Cow, Saloon Car, 3-Bedroom House"/></div>
+    <div class="form-group"><label>Title / Name</label><input type="text" id="postTitle" placeholder="e.g. 2 Grade Fresian Cows – Fully Vaccinated"/></div>
+    <div class="form-group"><label>Description</label><textarea id="postDesc" placeholder="Describe the item — age, condition, breed, features..."></textarea></div>
+    <div class="form-group"><label>Starting Price (KSh)</label><input type="number" id="postPrice" placeholder="e.g. 45000"/></div>
+    <div class="form-group"><label>County / Location</label>
+      <select id="postCounty">
+        <option value="">Select county...</option>
+        <option>Nairobi</option><option>Mombasa</option><option>Kisumu</option>
+        <option>Nakuru</option><option>Eldoret (Uasin Gishu)</option>
+        <option>Machakos</option><option>Kilifi</option><option>Nyeri</option>
+        <option>Meru</option><option>Garissa</option><option>Wajir</option>
+        <option>Marsabit</option><option>Isiolo</option><option>Other</option>
+      </select>
+    </div>
+    <div class="form-group"><label>Specific Location</label><input type="text" id="postLocation" placeholder="e.g. Ngong Road, Ongata Rongai"/></div>
+    <div class="form-group"><label>📍 Meeting Spot</label><input type="text" id="postMeetSpot" placeholder="e.g. Nakuru Livestock Market, Gate 3"/></div>
+    <div class="form-group"><label>Seller Contact (Phone)</label><input type="tel" id="postPhone" placeholder="0712 345 678"/></div>
+    <button class="btn-primary" onclick="doPostListing()">🔨 Post to Auction</button>
+  </div>
+</div>
+
+<!-- BID MODAL -->
+<div class="modal-overlay" id="bidModal">
+  <div class="modal bid-modal">
+    <button class="modal-close" onclick="closeModal('bidModal')">×</button>
+    <h2 id="bidTitle">Place Your Bid</h2>
+    <div class="bid-current">
+      <div><div class="lbl">Current Highest Bid</div><div class="amt" id="bidCurrentAmt">KSh 45,000</div></div>
+      <div><div class="lbl">Total Bids</div><div class="amt" id="bidCount" style="font-size:1.1rem;color:var(--sage)">4</div></div>
+    </div>
+    <div class="form-group"><label>Your Bid Amount (KSh)</label><input type="number" id="bidAmount" placeholder="Enter your bid amount"/></div>
+    <div class="form-group"><label>Your Name</label><input type="text" id="bidderName" placeholder="Full name"/></div>
+    <div class="form-group"><label>Your Phone</label><input type="tel" id="bidderPhone" placeholder="0712 345 678"/></div>
+    <button class="btn-primary" onclick="doPlaceBid()">Place Bid →</button>
+    <div class="bid-history" id="bidHistory"></div>
+  </div>
+</div>
+
+<!-- LISTING DETAIL -->
+<div class="modal-overlay" id="detailModal">
+  <div class="modal detail-modal">
+    <button class="modal-close" onclick="closeModal('detailModal')">×</button>
+    <div class="detail-imgs" id="detailImg"></div>
+    <h2 id="detailTitle" style="font-family:var(--font-display);font-size:1.5rem;color:var(--bark);margin-bottom:.8rem"></h2>
+    <div class="detail-info-grid" id="detailInfo"></div>
+    <div class="meet-spot" id="detailMeet"></div>
+    <p id="detailDesc" style="font-size:.9rem;color:#6b5c47;line-height:1.7;margin-bottom:1.2rem"></p>
+    <button class="btn-primary" id="detailBidBtn">💰 Place a Bid</button>
+  </div>
+</div>
+
+<script>
+// ═══════════ DATA STORE ═══════════
+const state = {
+  users: JSON.parse(localStorage.getItem('mnada_users') || '[]'),
+  listings: JSON.parse(localStorage.getItem('mnada_listings') || 'null') || getSeedListings(),
+  bids: JSON.parse(localStorage.getItem('mnada_bids') || '{}'),
+  currentUser: JSON.parse(localStorage.getItem('mnada_user') || 'null'),
+  activeBidId: null,
+  activeFilter: { animals: 'all', cars: 'all', homes: 'all' }
+};
+
+function save() {
+  localStorage.setItem('mnada_users', JSON.stringify(state.users));
+  localStorage.setItem('mnada_listings', JSON.stringify(state.listings));
+  localStorage.setItem('mnada_bids', JSON.stringify(state.bids));
+  localStorage.setItem('mnada_user', JSON.stringify(state.currentUser));
+}
+
+function getSeedListings() {
+  return [
+    { id:'l1', cat:'animals', sub:'cows', title:'2 Grade Fresian Dairy Cows', desc:'Fully vaccinated, 15–20 litres/day each. Age 3 years. Good health record.', price:85000, county:'Nakuru', location:'Njoro, Nakuru', meet:'Nakuru Livestock Market, Gate A', phone:'0712 111 222', img:'https://images.unsplash.com/photo-1570042225831-d98fa7577f1e?w=600&q=80', status:'live', seller:'James Kamau' },
+    { id:'l2', cat:'animals', sub:'goats', title:'5 Boer Goats – Ready for Slaughter', desc:'Well-fed, healthy Boer crosses. Ideal for eid or home consumption. Weight 35–45kg each.', price:18000, county:'Kajiado', location:'Rongai, Kajiado', meet:'Rongai Market, Livestock Section', phone:'0722 333 444', img:'https://images.unsplash.com/photo-1506434651543-b83cf2dfd14f?w=600&q=80', status:'live', seller:'Esther Njenga' },
+    { id:'l3', cat:'animals', sub:'poultry', title:'100 Kienyeji Chicken Flock', desc:'6 months old, free-range kienyeji chickens. Mix of hens and cocks. Nairobi farm.', price:25000, county:'Nairobi', location:'Kiambu Road', meet:'Githunguri Farmers Market', phone:'0733 555 666', img:'https://images.unsplash.com/photo-1548550023-2bdb3c5beed7?w=600&q=80', status:'live', seller:'Peter Waweru' },
+    { id:'l4', cat:'animals', sub:'camels', title:'3 Somali Camels – Transport Grade', desc:'Strong, trained camels ideal for transport or trade. Age 5–8 years. Located in Garissa.', price:120000, county:'Garissa', location:'Garissa Town', meet:'Garissa Livestock Market', phone:'0744 777 888', img:'https://images.unsplash.com/photo-1500534314209-a25ddb2bd429?w=600&q=80', status:'upcoming', seller:'Hassan Abdi' },
+    { id:'l5', cat:'animals', sub:'horses', title:'Thoroughbred Arabian Horse – Male', desc:'4-year-old male Arabian. Good for racing or breeding. Fully trained, well-kept.', price:350000, county:'Naivasha', location:'Naivasha Ranch', meet:'Naivasha Racecourse Stables', phone:'0755 999 000', img:'https://images.unsplash.com/photo-1553284965-83fd3e82fa5a?w=600&q=80', status:'live', seller:'Grace Muthoni' },
+    { id:'l6', cat:'animals', sub:'sheep', title:'10 Dorper Sheep Flock', desc:'Premium Dorper sheep, mixed ages. Great for meat production. Healthy, dewormed.', price:42000, county:'Narok', location:'Narok Town', meet:'Narok Livestock Auction Grounds', phone:'0766 112 233', img:'https://images.unsplash.com/photo-1484557985045-edf25e08da73?w=600&q=80', status:'live', seller:'Samuel Ole Kesoi' },
+    { id:'l7', cat:'cars', sub:'cars', title:'Toyota Land Cruiser VX 2018', desc:'Well-maintained, full option, 80,000 km. Leather seats, sunroof. No accidents.', price:6800000, county:'Nairobi', location:'Westlands, Nairobi', meet:'Westlands Showroom Parking', phone:'0700 234 567', img:'https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?w=600&q=80', status:'live', seller:'Robert Odhiambo' },
+    { id:'l8', cat:'cars', sub:'cars', title:'Nissan Note 2015 – Ex-Japan', desc:'Auto transmission, 55,000 km. Fuel efficient, perfect for Nairobi city driving.', price:890000, county:'Mombasa', location:'Nyali, Mombasa', meet:'Mombasa Port Yard A', phone:'0711 345 678', img:'https://images.unsplash.com/photo-1485291571150-772bcfc10da5?w=600&q=80', status:'live', seller:'Fatuma Aisha' },
+    { id:'l9', cat:'cars', sub:'motorbikes', title:'Bajaj Boxer 150 – 2022 Model', desc:'Low mileage, 12,000 km. Good for delivery or boda boda business. Serviced regularly.', price:115000, county:'Kisumu', location:'Kisumu CBD', meet:'Kisumu Bus Park, Boda Stage', phone:'0722 456 789', img:'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=600&q=80', status:'live', seller:'Kevin Otieno' },
+    { id:'l10', cat:'cars', sub:'trucks', title:'Isuzu FRR Truck 2019', desc:'Cargo truck, well maintained. 200,000 km. 5-ton capacity. Tipper or flatbed available.', price:3200000, county:'Eldoret (Uasin Gishu)', location:'Eldoret Industrial Area', meet:'Eldoret Truck Stop, Bypass Road', phone:'0733 567 890', img:'https://images.unsplash.com/photo-1601584115197-04ecc0da31d7?w=600&q=80', status:'upcoming', seller:'Joseph Kiprop' },
+    { id:'l11', cat:'homes', sub:'houses', title:'4-Bedroom Maisonette – Syokimau', desc:'Gated community, all ensuite, DSQ, 2 parking. Ready to move in. Title deed available.', price:14500000, county:'Machakos', location:'Syokimau, Machakos', meet:'Show House: Syokimau Phase 3, Gate B', phone:'0700 678 901', img:'https://images.unsplash.com/photo-1570129477492-45c003edd2be?w=600&q=80', status:'live', seller:'Lucy Wanjiku' },
+    { id:'l12', cat:'homes', sub:'land', title:'1-Acre Plot – Konza City Area', desc:'Clean title deed, survey done. Near Konza Technopolis. Road access. Ideal for investment.', price:2800000, county:'Machakos', location:'Konza, Machakos', meet:'Konza Land Office or Agent Office, Machakos Town', phone:'0711 789 012', img:'https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=600&q=80', status:'live', seller:'David Musyoka' },
+    { id:'l13', cat:'homes', sub:'apartments', title:'2-Bedroom Apartment – Kilimani', desc:'3rd floor, balcony view, secure parking, 24hr security. 5 mins from Yaya Centre.', price:9200000, county:'Nairobi', location:'Kilimani, Nairobi', meet:'Property Agent Office, Kilimani Lane', phone:'0722 890 123', img:'https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=600&q=80', status:'live', seller:'Angela Chebet' },
+    { id:'l14', cat:'homes', sub:'commercial', title:'Godown 5,000 SqFt – Mombasa Road', desc:'Prime godown along Mombasa Road. 6m height, loading bay, 3-phase power. OHS compliant.', price:18000000, county:'Nairobi', location:'Mombasa Road Industrial', meet:'Site Visit: Call seller to arrange', phone:'0733 901 234', img:'https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?w=600&q=80', status:'upcoming', seller:'Bernard Njoroge' },
+  ];
+}
+
+// seed initial bids
+if (!state.bids['l1']) state.bids['l1'] = [{name:'Ali Hassan',amount:87000,time:'2 hours ago'},{name:'Mary Wanjiru',amount:90000,time:'1 hour ago'}];
+if (!state.bids['l7']) state.bids['l7'] = [{name:'John Mwangi',amount:6900000,time:'30 min ago'},{name:'Salim Omar',amount:7100000,time:'15 min ago'}];
+if (!state.bids['l11']) state.bids['l11'] = [{name:'Tom Ochieng',amount:14800000,time:'3 hours ago'}];
+save();
+
+// ═══════════ PAGES ═══════════
+function showPage(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById(page + '-page').classList.add('active');
+  document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
+  const navEl = document.getElementById('nav-' + page);
+  if (navEl) navEl.classList.add('active');
+  window.scrollTo(0,0);
+  if (page === 'home') renderHomeListings();
+  if (page === 'animals') renderPageListings('animals');
+  if (page === 'cars') renderPageListings('cars');
+  if (page === 'homes') renderPageListings('homes');
+}
+
+// ═══════════ RENDER ═══════════
+function fmtPrice(n) {
+  return 'KSh ' + Number(n).toLocaleString();
+}
+
+function buildCard(item) {
+  const bids = state.bids[item.id] || [];
+  const topBid = bids.length ? bids[bids.length-1].amount : item.price;
+  const badgeCls = item.status === 'live' ? 'badge-live' : item.status === 'sold' ? 'badge-sold' : 'badge-upcoming';
+  const badgeTxt = item.status === 'live' ? '🔴 LIVE' : item.status === 'sold' ? '✅ SOLD' : '⏳ Upcoming';
+  return `
+    <div class="listing-card">
+      <div class="listing-img" style="background-image:url('${item.img}')">
+        <span class="listing-badge ${badgeCls}">${badgeTxt}</span>
+      </div>
+      <div class="listing-body">
+        <h3>${item.title}</h3>
+        <div class="listing-meta">
+          <span>📍 ${item.county}</span>
+          <span>👤 ${item.seller}</span>
+          <span>🔨 ${bids.length} bids</span>
+        </div>
+        <div class="listing-price">
+          <span class="price-label">${bids.length ? 'Highest Bid' : 'Starting'}:</span>
+          <span class="price-val">${fmtPrice(topBid)}</span>
+        </div>
+        <div class="listing-actions">
+          <button class="btn-bid" onclick="openBid('${item.id}')">💰 Bid Now</button>
+          <button class="btn-view" onclick="openDetail('${item.id}')">View</button>
+        </div>
+      </div>
+    </div>`;
+}
+
+function renderHomeListings(filter = 'all') {
+  const list = filter === 'all' ? state.listings : state.listings.filter(l => l.cat === filter);
+  document.getElementById('homeListings').innerHTML = list.slice(0,9).map(buildCard).join('');
+}
+
+function renderPageListings(cat) {
+  const sub = state.activeFilter[cat];
+  const list = state.listings.filter(l => l.cat === cat && (sub === 'all' || l.sub === sub));
+  document.getElementById(cat + 'Listings').innerHTML = list.length ? list.map(buildCard).join('') : '<p style="color:#9a7f65;grid-column:1/-1;text-align:center;padding:3rem">No listings in this category yet. Be the first to post!</p>';
+}
+
+function filterListings(f, btn) {
+  document.querySelectorAll('#homeFilters .filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderHomeListings(f);
+}
+
+function filterSub(cat, sub, btn) {
+  state.activeFilter[cat] = sub;
+  document.querySelectorAll(`#${cat}SubCats .sub-cat-btn`).forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderPageListings(cat);
+}
+
+// ═══════════ MODALS ═══════════
+function openModal(id) {
+  document.getElementById(id).classList.add('active');
+}
+function closeModal(id) {
+  document.getElementById(id).classList.remove('active');
+}
+function switchTab(btn, formId) {
+  btn.parentNode.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+// close on overlay click
+document.querySelectorAll('.modal-overlay').forEach(o => {
+  o.addEventListener('click', e => { if (e.target === o) o.classList.remove('active'); });
+});
+
+// ═══════════ AUTH ═══════════
+function doLogin() {
+  const email = document.getElementById('loginEmail').value.trim();
+  const pass = document.getElementById('loginPass').value;
+  if (!email || !pass) return showToast('Please fill in all fields.', 'error');
+  const user = state.users.find(u => (u.email === email || u.phone === email) && u.pass === pass);
+  if (!user) return showToast('Invalid credentials. Please try again.', 'error');
+  state.currentUser = user;
+  save();
+  closeModal('loginModal');
+  showToast(`Welcome back, ${user.name}! 👋`, 'success');
+  updateNavUser();
+}
+
+function doRegister() {
+  const name = document.getElementById('regName').value.trim();
+  const phone = document.getElementById('regPhone').value.trim();
+  const email = document.getElementById('regEmail').value.trim();
+  const county = document.getElementById('regCounty').value;
+  const type = document.getElementById('regType').value;
+  const pass = document.getElementById('regPass').value;
+  if (!name||!phone||!email||!county||!pass) return showToast('Please fill in all required fields.', 'error');
+  if (pass.length < 6) return showToast('Password must be at least 6 characters.', 'error');
+  if (state.users.find(u => u.email === email)) return showToast('Email already registered.', 'error');
+  const user = { id:'u'+Date.now(), name, phone, email, county, type, pass };
+  state.users.push(user);
+  state.currentUser = user;
+  save();
+  closeModal('registerModal');
+  showToast(`Account created! Welcome to MNADA, ${name}! 🎉`, 'success');
+  updateNavUser();
+}
+
+function updateNavUser() {
+  if (state.currentUser) {
+    document.querySelector('.btn-login').textContent = state.currentUser.name.split(' ')[0];
+    document.querySelector('.btn-register').textContent = 'Logout';
+    document.querySelector('.btn-register').onclick = doLogout;
+  }
+}
+
+function doLogout() {
+  state.currentUser = null; save();
+  document.querySelector('.btn-login').textContent = 'Login';
+  document.querySelector('.btn-register').textContent = 'Register';
+  document.querySelector('.btn-login').onclick = () => openModal('loginModal');
+  document.querySelector('.btn-register').onclick = () => openModal('registerModal');
+  showToast('Logged out successfully.', 'info');
+}
+
+// ═══════════ POST LISTING ═══════════
+function openSellModal(cat) {
+  if (!state.currentUser) {
+    showToast('Please login or register to post a listing.', 'info');
+    return openModal('loginModal');
+  }
+  if (cat) document.getElementById('postCat').value = cat;
+  openModal('postModal');
+}
+
+function doPostListing() {
+  if (!state.currentUser) return showToast('Please login first.', 'error');
+  const cat = document.getElementById('postCat').value;
+  const sub = document.getElementById('postSubCat').value.trim().toLowerCase().replace(/\s+/g,'-');
+  const title = document.getElementById('postTitle').value.trim();
+  const desc = document.getElementById('postDesc').value.trim();
+  const price = parseInt(document.getElementById('postPrice').value);
+  const county = document.getElementById('postCounty').value;
+  const location = document.getElementById('postLocation').value.trim();
+  const meet = document.getElementById('postMeetSpot').value.trim();
+  const phone = document.getElementById('postPhone').value.trim();
+  if (!title||!desc||!price||!county||!location||!meet||!phone) return showToast('Please complete all fields.', 'error');
+
+  const imgs = {
+    animals: 'https://images.unsplash.com/photo-1570042225831-d98fa7577f1e?w=600&q=80',
+    cars: 'https://images.unsplash.com/photo-1494976388531-d1058494cdd8?w=600&q=80',
+    homes: 'https://images.unsplash.com/photo-1570129477492-45c003edd2be?w=600&q=80',
+  };
+  const item = {
+    id: 'l' + Date.now(),
+    cat, sub: sub||cat, title, desc, price, county, location, meet, phone,
+    img: imgs[cat], status: 'live',
+    seller: state.currentUser.name
+  };
+  state.listings.unshift(item);
+  save();
+  closeModal('postModal');
+  showToast('Your listing is live! 🔨', 'success');
+  showPage(cat);
+  // clear fields
+  ['postSubCat','postTitle','postDesc','postPrice','postLocation','postMeetSpot','postPhone'].forEach(id => document.getElementById(id).value = '');
+}
+
+// ═══════════ BID ═══════════
+function openBid(id) {
+  const item = state.listings.find(l => l.id === id);
+  if (!item) return;
+  state.activeBidId = id;
+  const bids = state.bids[id] || [];
+  const top = bids.length ? bids[bids.length-1].amount : item.price;
+  document.getElementById('bidTitle').textContent = `Bid: ${item.title}`;
+  document.getElementById('bidCurrentAmt').textContent = fmtPrice(top);
+  document.getElementById('bidCount').textContent = bids.length;
+  document.getElementById('bidAmount').value = '';
+  document.getElementById('bidderName').value = state.currentUser ? state.currentUser.name : '';
+  document.getElementById('bidderPhone').value = state.currentUser ? state.currentUser.phone : '';
+  renderBidHistory(id);
+  openModal('bidModal');
+}
+
+function renderBidHistory(id) {
+  const bids = (state.bids[id] || []).slice().reverse().slice(0,5);
+  const el = document.getElementById('bidHistory');
+  if (!bids.length) { el.innerHTML = ''; return; }
+  el.innerHTML = `<div class="bid-history"><h4>Recent Bids</h4>${bids.map(b=>`<div class="bid-row"><span class="bidder">${b.name}</span><span>${fmtPrice(b.amount)}</span><span style="color:#b8a48a">${b.time}</span></div>`).join('')}</div>`;
+}
+
+function doPlaceBid() {
+  const id = state.activeBidId;
+  const item = state.listings.find(l => l.id === id);
+  const amount = parseInt(document.getElementById('bidAmount').value);
+  const name = document.getElementById('bidderName').value.trim();
+  const phone = document.getElementById('bidderPhone').value.trim();
+  if (!name || !phone) return showToast('Please enter your name and phone.', 'error');
+  if (!amount || isNaN(amount)) return showToast('Please enter a valid bid amount.', 'error');
+  const bids = state.bids[id] || [];
+  const top = bids.length ? bids[bids.length-1].amount : item.price;
+  if (amount <= top) return showToast(`Your bid must be higher than ${fmtPrice(top)}.`, 'error');
+  const bid = { name, amount, phone, time: 'Just now' };
+  if (!state.bids[id]) state.bids[id] = [];
+  state.bids[id].push(bid);
+  save();
+  document.getElementById('bidCurrentAmt').textContent = fmtPrice(amount);
+  document.getElementById('bidCount').textContent = state.bids[id].length;
+  renderBidHistory(id);
+  document.getElementById('bidAmount').value = '';
+  showToast(`Bid of ${fmtPrice(amount)} placed! ✅`, 'success');
+  renderHomeListings();
+}
+
+// ═══════════ DETAIL ═══════════
+function openDetail(id) {
+  const item = state.listings.find(l => l.id === id);
+  if (!item) return;
+  document.getElementById('detailImg').style.backgroundImage = `url('${item.img}')`;
+  document.getElementById('detailTitle').textContent = item.title;
+  document.getElementById('detailDesc').textContent = item.desc;
+  document.getElementById('detailMeet').innerHTML = `<strong>📍 Meeting Spot:</strong> ${item.meet}<br><strong>📞 Seller Phone:</strong> ${item.phone}`;
+  const bids = state.bids[id] || [];
+  const top = bids.length ? bids[bids.length-1].amount : item.price;
+  document.getElementById('detailInfo').innerHTML = `
+    <div class="info-chip"><div class="key">PRICE / TOP BID</div><div class="val">${fmtPrice(top)}</div></div>
+    <div class="info-chip"><div class="key">LOCATION</div><div class="val">${item.county}</div></div>
+    <div class="info-chip"><div class="key">SELLER</div><div class="val">${item.seller}</div></div>
+    <div class="info-chip"><div class="key">TOTAL BIDS</div><div class="val">${bids.length}</div></div>
+    <div class="info-chip"><div class="key">STATUS</div><div class="val">${item.status.toUpperCase()}</div></div>
+    <div class="info-chip"><div class="key">AREA</div><div class="val">${item.location}</div></div>
+  `;
+  document.getElementById('detailBidBtn').onclick = () => { closeModal('detailModal'); openBid(id); };
+  openModal('detailModal');
+}
+
+// ═══════════ TOAST ═══════════
+function showToast(msg, type = 'info') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = `toast ${type} show`;
+  clearTimeout(t._t);
+  t._t = setTimeout(() => t.classList.remove('show'), 3500);
+}
+
+// ═══════════ MOBILE MENU ═══════════
+function toggleMobileMenu() {
+  const nl = document.getElementById('navLinks');
+  if (nl.style.display === 'flex') {
+    nl.style.display = '';
+  } else {
+    nl.style.cssText = 'display:flex;flex-direction:column;position:absolute;top:64px;left:0;right:0;background:var(--earth);padding:1rem 2rem 1.5rem;gap:1rem;z-index:400';
+  }
+}
+
+// ═══════════ INIT ═══════════
+renderHomeListings();
+if (state.currentUser) updateNavUser();
+</script>
+
+</body>
+</html>
